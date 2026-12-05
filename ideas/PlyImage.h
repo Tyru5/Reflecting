@@ -5,30 +5,29 @@
 #define PLYIMAGE_H_INCLUDE
 
 // directives:
+#include "Face.h"
+#include "ModelObject.h"
+#include <Eigen/Dense>
 #include <iostream>
 #include <string>
 #include <vector>
-#include "ModelObject.h"
-#include <Eigen/Dense>
-#include "Face.h"
 
 // namespace:
 using Eigen::MatrixXd;
 
-class PlyImage{
+class PlyImage {
 
- public:
+public:
   // constructor:
-  PlyImage(){};
+  PlyImage() {};
   // member functions:
-  void readPlyFile(const std::string& fileName, ModelObject &obj, Face& faces);
-  void readData(std::ifstream &ifstr, ModelObject &obj, Face& faces);
-  void writePlyFile(ModelObject& obj, const std::string& fileName, const std::string& fileSuffix);
-
-
+  void readPlyFile(const std::string &fileName, ModelObject &obj, Face &faces);
+  void readData(std::ifstream &ifstr, ModelObject &obj, Face &faces);
+  void writePlyFile(ModelObject &obj, const std::string &fileName,
+                    const std::string &fileSuffix);
 
   // class instance variables:
- private:
+private:
   std::string file_header;
   std::string file_format;
   std::string first_element_def;
@@ -52,9 +51,7 @@ class PlyImage{
   std::string all_faces;
 
   // to hold all the Face objects:
-  std::vector< Face > F;
-
-
+  std::vector<Face> F;
 };
 
 #endif // PLYIMAGE_H_INCLUDE

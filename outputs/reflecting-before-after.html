@@ -1,0 +1,182 @@
+<div id="reflecting-before-after">
+  <style>
+    #reflecting-before-after {
+      display: grid;
+      gap: calc(var(--font-size-base) * 1.15);
+    }
+    #reflecting-before-after .benchmark,
+    #reflecting-before-after .features {
+      display: grid;
+      gap: calc(var(--font-size-base) * 0.5);
+    }
+    #reflecting-before-after .feature-row {
+      display: grid;
+      grid-template-columns: minmax(7.5em, 0.65fr) repeat(2, minmax(0, 1fr));
+      gap: calc(var(--font-size-base) * 0.7);
+      align-items: start;
+      padding-block: calc(var(--font-size-base) * 0.5);
+      border-block-start: 1px solid var(--border);
+    }
+    #reflecting-before-after .feature-head {
+      border-block-start: 0;
+      padding-block-end: 0;
+    }
+    #reflecting-before-after .feature-name {
+      font-weight: 500;
+    }
+    @media (max-width: 32rem) {
+      #reflecting-before-after .feature-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #reflecting-before-after .feature-name {
+        grid-column: 1 / -1;
+      }
+      #reflecting-before-after .feature-head .feature-name {
+        display: none;
+      }
+    }
+  </style>
+
+  <h1>Reflecting before and after</h1>
+
+  <section class="benchmark" data-viz-composition aria-label="Master scene performance by image size">
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>
+      {
+  "charts": [
+    {
+      "id": "reflecting-wall-time",
+      "title": "Master scene render time",
+      "height": 255,
+      "spec": {
+        "type": "bar",
+        "x": "Image size",
+        "y": [
+          "Before",
+          "After"
+        ],
+        "xLabel": "Image size",
+        "yLabel": "Seconds",
+        "startAtZero": true,
+        "showLegend": true,
+        "showValues": true,
+        "valueFormat": {
+          "style": "decimal",
+          "maximumFractionDigits": 2
+        }
+      },
+      "columns": [
+        "Image size",
+        "Before",
+        "After"
+      ],
+      "rows": [
+        [
+          "1 MP",
+          0.14,
+          0.07
+        ],
+        [
+          "16 MP",
+          1.84,
+          0.78
+        ],
+        [
+          "100 MP",
+          10.73,
+          3.59
+        ]
+      ]
+    },
+    {
+      "id": "reflecting-peak-memory",
+      "title": "Peak resident memory",
+      "height": 255,
+      "spec": {
+        "type": "bar",
+        "x": "Image size",
+        "y": [
+          "Before",
+          "After"
+        ],
+        "xLabel": "Image size",
+        "yLabel": "MiB",
+        "startAtZero": true,
+        "showLegend": true,
+        "showValues": true,
+        "valueFormat": {
+          "style": "decimal",
+          "maximumFractionDigits": 1
+        }
+      },
+      "columns": [
+        "Image size",
+        "Before",
+        "After"
+      ],
+      "rows": [
+        [
+          "1 MP",
+          52.75,
+          5.34375
+        ],
+        [
+          "16 MP",
+          806.03125,
+          48.28125
+        ],
+        [
+          "100 MP",
+          5023.6875,
+          288.6875
+        ]
+      ]
+    }
+  ]
+}
+    </script>
+    <p class="text-small text-muted">Apple M5 Pro · Median of three runs per build and image size, including PNG output. Both builds used Apple Clang at <code>-O3</code>. The old macOS compatibility build ran serially. The modernized build used its default CPU threads.</p>
+  </section>
+
+  <section class="features" aria-labelledby="reflecting-features">
+    <h2 id="reflecting-features">What changed</h2>
+    <div class="feature-row feature-head" aria-hidden="true">
+      <span class="feature-name"></span>
+      <span class="feature-name-label">Before</span>
+      <span class="feature-name-label">After</span>
+    </div>
+    <div class="feature-row">
+      <span class="feature-name">Ray storage</span>
+      <span><span class="sr-only">Before. </span>Cached one ray per pixel for the whole image</span>
+      <span><span class="sr-only">After. </span>Generates rays on demand and stores one RGB buffer</span>
+    </div>
+    <div class="feature-row">
+      <span class="feature-name">Mixed geometry</span>
+      <span><span class="sr-only">Before. </span>Special rendering path for two spheres and one model</span>
+      <span><span class="sr-only">After. </span>One closest-hit path for spheres and meshes</span>
+    </div>
+    <div class="feature-row">
+      <span class="feature-name">Reflections</span>
+      <span><span class="sr-only">Before. </span>Six bounces in the default master render</span>
+      <span><span class="sr-only">After. </span><code>--depth 0–64</code> for any scene</span>
+    </div>
+    <div class="feature-row">
+      <span class="feature-name">OBJ models</span>
+      <span><span class="sr-only">Before. </span>Used the first shape and ignored scene transforms</span>
+      <span><span class="sr-only">After. </span>Loads all shapes and applies rotation and translation</span>
+    </div>
+    <div class="feature-row">
+      <span class="feature-name">Build and editor</span>
+      <span><span class="sr-only">Before. </span>Manual Makefile flags and clangd fallback</span>
+      <span><span class="sr-only">After. </span>CMake generates the flags clangd reads</span>
+    </div>
+    <p class="text-small text-muted">All four full-resolution sample scenes matched pixel for pixel. The 100 MP master scene changed at 274 pixels because rays that start inside a sphere can now hit its far side.</p>
+  </section>
+</div>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.2.3/element.js";
+
+  const root = document.getElementById("reflecting-before-after");
+  const config = JSON.parse(root.querySelector("[data-viz-chart]").textContent);
+  mountChart(root.querySelector("[data-viz-container]"), config);
+</script>
