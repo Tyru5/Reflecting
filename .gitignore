@@ -8,6 +8,8 @@
 *.obj
 
 raytracer
+/build/
+/masterwork.png
 
 # Precompiled Headers
 *.gch

@@ -1,3 +1,5 @@
+Archived CS410 assignment notes. See README.md for current build and run instructions.
+
 Tyrus Malmstrom
 CS410 :: Introduction to Computer Graphics
 Project 5 README file
